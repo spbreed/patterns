@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent sandbox patterns</title>
+<meta name="claude:search" content="An interactive architecture explorer for sandboxing untrusted AI agents on Windows, Linux with Treadmill, Kubernetes and OpenShift, and AWS. Each platform has a colour-coded diagram with icons; click a component or a pattern to see what it does and how it keeps AFS and Kerberos credentials out of the sandbox. It works like an interactive reference architecture or system map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineer's reference map, calm and exact.
+   IDEA: a colour-coded system map, one sheet per platform, where every box can be opened.
+   PICTURE: the architecture diagram itself, large, with live traffic dots along request paths.
+   COLOUR and TYPE: sky band, ink, orange for the fence; role colours on nodes. Outfit + Inter.
+   LAYOUT: band, tabs, diagram with a detail panel beside it (stacked under 900px), legend and patterns below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef8);--muted:light-dark(#52637a,#9fb2c8);
+--line:light-dark(#d7e0ea,#22344d);--card:light-dark(#f6f9fc,#0f1e32);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1a2e,#eaf6ff);
+--edge:light-dark(#5b6b80,#8ea3bb);--accent:#ff7a1a;
+--k-agent:light-dark(#d93a3f,#ff6b70);--k-trust:light-dark(#0e9384,#2ec4b0);--k-ent:light-dark(#3e63dd,#7b98ff);--k-fence:light-dark(#e8650a,#ff8f3d);
+--k-data:light-dark(#8e4ec6,#b583ef);--k-cloud:light-dark(#0b84c6,#4fb8f0);--k-secret:light-dark(#b78105,#f0bf3a);--k-cell:light-dark(#64748b,#8ea3bb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bandink);padding:28px 0 22px}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:700}
+.top p{margin:10px 0 0;max-width:72ch;font-size:16px}
+.top code{background:color-mix(in srgb,var(--bandink) 12%,transparent);padding:1px 6px;border-radius:5px;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+<h1>Agent sandbox patterns</h1>
+<p>One invariant on every platform: AFS credentials and Treadmill Kerberos identities never enter the agent's execution space. Pick a platform, hover to trace connections, click any component or pattern for detail.</p>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+.tabs a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.tabs a svg{width:18px;height:18px}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs a:focus-visible,.chip:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<nav class="tabs" aria-label="Platforms"><div class="wrap" id="tabs"></div></nav>
+
+<style>
+main.wrap{padding-block:22px 40px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.head h2{font-size:clamp(26px,3vw,34px)}
+.head p{margin:6px 0 0;color:var(--muted);max-width:80ch}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--k-trust);color:var(--k-trust)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto}
+@media(max-width:700px){.fig svg{min-width:820px}}
+.nd{cursor:pointer;outline:none}
+.nd .bx{transition:stroke-width .15s}
+.nd:hover .bx,.nd:focus-visible .bx,.nd.sel .bx{stroke-width:3}
+svg.focus .nd:not(.on),svg.focus .eg:not(.on),svg.focus .el:not(.on){opacity:.18}
+svg.focus .zn{opacity:.5}
+.eg,.el,.nd,.zn{transition:opacity .2s}
+.eg.on path{stroke-width:2.6}
+.pkt{display:none}svg.traffic .pkt{display:inline}
+</style>
+<main class="wrap">
+<div class="head">
+<div><h2 id="stitle"></h2><p id="ssum"></p></div>
+<div class="ctl"><button id="trafficBtn" aria-pressed="true">Traffic on</button><button id="resetBtn">Clear selection</button></div>
+</div>
+<div class="grid">
+<figure class="fig" id="fig" style="margin:0"></figure>
+
+<style>
+aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:80px}
+@media(max-width:900px){aside{position:static}}
+aside .kind{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+aside .sw{width:12px;height:12px;border-radius:4px}
+aside h3{font-size:24px;margin:8px 0 4px}
+aside .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+aside p{margin:0 0 12px;font-size:15px}
+aside ul{margin:0;padding-left:18px;font-size:15px}aside li{margin:4px 0}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;margin:0 6px 6px 0;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.chip b{color:var(--accent);margin-right:6px}
+.chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+.lnk{background:none;border:0;padding:0;min-height:0;color:var(--k-trust);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.go{margin-top:6px}
+</style>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+
+<style>
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:900px){.below{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.box h3{font-size:18px;margin-bottom:12px}
+.leg{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.leg svg{width:34px;height:10px}
+.pats{display:grid;gap:8px}
+.pat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;min-height:44px;padding:10px 12px;font:15px/1.4 Inter,sans-serif;border-radius:12px}
+.pat b{font-family:Outfit,sans-serif;color:var(--accent);font-size:16px;min-width:2.2em}
+.pat span strong{display:block;font-weight:600}
+.pat span small{color:var(--muted);font-size:13.5px}
+.pat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.note{color:var(--muted);font-size:13.5px;margin-top:22px}
+</style>
+<div class="below">
+<section class="box"><h3>Patterns on this sheet</h3><div class="pats" id="pats"></div></section>
+<section class="box"><h3>How to read the map</h3>
+<div class="leg" id="legend"></div>
+<p class="note" style="margin-top:14px">Solid arrows carry requests; dots show live traffic. Dashed arrows supply read-only data or credentials. The orange wall is the outer network fence. Version-specific facts (Docker VMM GA, Nitro Sandboxes, OpenShift Landlock floors) should be checked against vendor docs before you rely on them.</p>
+</section>
+</div>
+<p class="note">Companion to <code>sandbox/agent-sandbox-design-patterns.md</code>.</p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9 17h6"/><circle cx="12" cy="3" r="1"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M18 5l2 2"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+<symbol id="i-wall" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 15h18M9 5v5M15 10v5M9 15v4"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6 11.5 3.75 3.75 0 0 0 7 19z"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 14l2 2 4-4"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
+<symbol id="i-gateway" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+</defs>
+</svg>
+
+<script>
+{
+const KINDS={agent:'Untrusted agent',trust:'Trusted control',ent:'Enterprise system',fence:'Network fence',data:'Read-only supply',cloud:'Platform service',secret:'Credential store'};
+const PAT={
+C1:['Immutable toolchain layer','Sync /afs/.../dist into content-addressed read-only images (OCI, SquashFS, EROFS). Never mount live /afs over virtiofs or FUSE.'],
+C2:['Out-of-sandbox AFS Broker','Strip the PAG before start. All live AFS reads and writes go through a broker with a scoped proid keytab and cell, volume and path allowlists.'],
+C3:['Supervisor-side credential injection','The workload holds placeholders; the supervisor injects real Kerberos, OAuth or cloud credentials in flight, only for allowlisted endpoints.'],
+C4:['Identity-bridging gateway','Exchange the sandbox identity for a scoped Kerberos proid call. No raw TGTs and no ZooKeeper access for agents.'],
+C5:['Outer network fence','A fence that does not rely on the agent: deny direct egress except to the supervisor, block 169.254.169.254.'],
+C6:['Policy-as-code, proven in CI','One OpenShell policy schema, checked by openshell-prover before rollout, with OCSF JSONL telemetry everywhere.'],
+W1:['MicroVM with clone-mode workspace','Production: Docker sbx on Docker VMM, workspace cloned rather than shared over virtiofs, secrets held on the host.'],
+W2:['Native Windows process container','Pilot only: OpenShell mxc with MXC ProcessContainer, behind a mandatory host firewall and corporate proxy.'],
+W3:['Host SSPI broker','The TGT stays in LSA/SSPI; a host-only broker answers Treadmill and AFS requests through the sbx allowlist.'],
+L1:['Dedicated KVM cell','High-risk agents run in libkrun microVMs with their own guest kernel on a KVM Treadmill cell.'],
+L2:['Kernel-primitive sandbox','Dense, non-KVM: Landlock ABI 3+, seccomp user notification and loopback binding, fail-closed at admission.'],
+L3:['PAG-stripped launch','Drop privileges, clean mount and PID namespaces, clear the AFS PAG, then mount read-only distributions.'],
+K1:['RuntimeClass-isolated two-pod','Kata or gVisor workload pod beside a supervisor pod, linked by TLS and short-lived JWTs, inside an enforced NetworkPolicy.'],
+K2:['Restricted sidecar sandbox','Non-root, no capabilities; a sidecar owns proxy and gateway auth. OpenShift 4.19+, Gateway API with BackendTLSPolicy.'],
+K3:['Secret quarantine namespace','Keytabs and tokens live in openshell-credentials, readable only by the Gateway. No default ServiceAccount tokens.'],
+A1:['Nitro Sandbox tiering','isolated-sandbox for untrusted agents, confidential-sandbox for regulated data. GPU work goes to a gVisor node group.'],
+A2:['Attestation-gated key release','KMS checks the confidential sandbox attestation against a CI-generated Cedar policy before releasing keys.'],
+A3:['SigV4 re-signing proxy','Placeholder AWS credentials inside; the supervisor re-signs allowed calls with IRSA or Pod Identity. IMDS blocked, hop-limit 1.'],
+A4:['PrivateLink AFS and Treadmill bridge','Curated toolchains in ECR; live AFS and Treadmill through brokers over PrivateLink or a trusted transit subnet.']};
+
+/* Layout helpers: c = column index into cols, r = row; fences give x and r0..r1. */
+const SECTIONS=[
+{id:'substrate',tab:'Shared substrate',icon:'grid',title:'The universal substrate',
+sum:'Six seams every platform plugs into. Nothing inside the red zone ever holds an AFS PAG, a Kerberos ticket or a real key.',
+guard:'Decouple the local isolation boundary from AFS and Treadmill trust primitives.',
+pats:['C1','C2','C3','C4','C5','C6'],cols:[40,424,714,1004],W:1264,rows:4,fx:310,
+zones:[{c:[0,0],r:[0,3],k:'agent',t:'Untrusted agent sandbox'},{c:[1,2],r:[0,3],k:'trust',t:'Trusted side, outside the boundary'},{c:[3,3],r:[0,3],k:'ent',t:'Enterprise trust primitives'}],
+nodes:[
+{id:'AG',c:0,r:0,k:'agent',i:'bot',t:'Agent process',s:'Placeholder creds only',p:['C3'],d:'The untrusted workload. It never holds an AFS PAG, a Kerberos TGT cache (KRB5CCNAME) or a real API key, only placeholders the supervisor swaps in flight.'},
+{id:'WS',c:0,r:2,k:'agent',i:'folder',t:'Workspace',s:'Approved files only',p:['C2'],d:'Scratch space inside the boundary. The AFS Broker stages approved files here; the agent never mounts live AFS.'},
+{id:'TC',c:0,r:3,k:'data',i:'layers',t:'Toolchain layer',s:'OCI · SquashFS · EROFS',p:['C1'],d:'Approved /afs/.../dist toolchains, synced asynchronously into content-addressed read-only images and mounted with no AFS tokens attached.'},
+{id:'F',f:1,r0:0,r1:3,k:'fence',i:'wall',t:'Outer network fence',p:['C5'],d:'Firewall, network namespace or NetworkPolicy. Denies all direct egress except the channel to the supervisor and blocks the cloud metadata IP 169.254.169.254, so a compromised agent cannot route around the proxy.'},
+{id:'SUP',c:1,r:0,k:'trust',i:'shield',t:'Supervisor / sbx proxy',s:'Deny-by-default egress',p:['C3','C6'],d:'Outside the boundary. Enforces deny-by-default egress, resolves internal services through a discovery proxy, injects SPNEGO/Kerberos or OAuth tokens only for allowlisted endpoints, and exports OCSF JSONL telemetry.'},
+{id:'POL',c:2,r:0,k:'trust',i:'doc',t:'OpenShell policy',s:'Proven by openshell-prover',p:['C6'],d:'One declarative policy schema for every platform, validated in CI. The prover flags expanded credential reach, unsafe HTTP methods or metadata access before rollout.'},
+{id:'TB',c:2,r:1,k:'trust',i:'gateway',t:'Identity gateway',s:'Treadmill Broker',p:['C4'],d:'Exchanges the sandbox identity (host SSPI, Kubernetes JWT, IAM SigV4) for a tightly scoped Kerberos proid call. Agents never touch ZooKeeper or raw tickets.'},
+{id:'AFSB',c:2,r:2,k:'trust',i:'key',t:'AFS Broker',s:'Scoped proid keytab',p:['C2'],d:'An HTTP or MCP server outside the sandbox. Holds a scoped Kerberos proid keytab, enforces cell, volume and path allowlists, and stages only approved files into the workspace.'},
+{id:'TM',c:3,r:1,k:'ent',i:'server',t:'Treadmill cells',s:'ZooKeeper · LDAP · Kerberos',p:['C4'],d:'Schedules containers across ZooKeeper-backed cells using LDAP manifests, cgroups and Kerberos proid identities. Agent subnets are never peered with ZooKeeper or LDAP.'},
+{id:'AFS',c:3,r:2,k:'ent',i:'db',t:'AFS cells',s:'Live enterprise data',p:['C2'],d:'Reached only by the broker. Never mounted into a sandbox over virtiofs or FUSE.'},
+{id:'PUB',c:3,r:3,k:'data',i:'sync',t:'Toolchain sync',s:'Async publisher pipeline',p:['C1'],d:'Publishes curated /afs/.../dist trees into OCI layers, SquashFS or EROFS images, or regional registries.'}],
+edges:[['AG','F','all egress'],['F','SUP','only path'],['POL','SUP','policy','d'],['SUP','TB','discovery, jobs'],['SUP','AFSB','AFS operations','s',{v:1,ls:1}],['TB','TM','scoped Kerberos'],['AFSB','AFS','scoped proid ops'],['AFSB','WS','stages approved files','d'],['AFS','PUB','dist trees','d'],['PUB','TC','read-only, no tokens','d']]},
+
+{id:'windows',tab:'On-Prem Windows',icon:'monitor',title:'On-Prem Windows',
+sum:'Linux agents run in Docker VMM microVMs on desktops and VDI; Windows-native agents stay in pilot rings. Tickets and keys never leave the host.',
+guard:'Never expose OpenAFS (\\\\afs\\...) or SMB drives over virtiofs.',
+pats:['W1','W2','W3','C1','C3'],cols:[40,330,620,910],W:1170,rows:5,
+zones:[{c:[0,0],r:[1,2],k:'agent',t:'W1 · Docker VMM microVM'},{c:[0,0],r:[4,4],k:'agent',t:'W2 · mxc, pilot only',dash:1},{c:[1,2],r:[0,4],k:'trust',t:'Windows host, trusted'},{c:[3,3],r:[1,3],k:'ent',t:'Enterprise and approved services'}],
+nodes:[
+{id:'WCM',c:1,r:0,k:'secret',i:'lock',t:'Credential Manager',s:'API keys, proxy creds',p:['W1','C3'],d:'Real API keys and corporate proxy credentials stay in Windows Credential Manager. The microVM only ever sees placeholders.'},
+{id:'LSA',c:2,r:0,k:'secret',i:'key',t:'LSA / SSPI',s:'Developer Kerberos TGT',p:['W3'],d:"The developer's Kerberos TGT stays in the host's LSA/SSPI layer and is never copied into the microVM."},
+{id:'AG',c:0,r:1,k:'agent',i:'bot',t:'Linux agent',s:'Placeholder creds only',p:['W1'],d:'Each agent boots in a dedicated Docker VMM microVM with Hyper-V-grade isolation, dynamic memory reclamation after jobs and an in-VM Docker Engine.'},
+{id:'PROXY',c:1,r:1,k:'trust',i:'shield',t:'sbx host proxy',s:'Allowlist · cred injection',p:['W1','C3'],d:'Every outbound connection from the microVM goes through this host-side forward proxy, which injects real credentials only for allowlisted endpoints.'},
+{id:'HB',c:2,r:1,k:'trust',i:'gateway',t:'Host Broker',s:'Kerberos / Treadmill',p:['W3'],d:'A lightweight local broker on a host-only interface, reachable only through the sbx proxy allowlist. It proxies read-only Treadmill discovery and REST queries plus AFS Broker requests using host SSPI authentication.'},
+{id:'TD',c:3,r:1,k:'ent',i:'server',t:'Treadmill discovery',s:'Read-only REST',p:['W3'],d:'Read-only treadmill discovery and REST API queries, answered on behalf of the agent without exposing a ticket cache.'},
+{id:'CL',c:0,r:2,k:'agent',i:'folder',t:'Cloned workspace',s:'sbx --clone',p:['W1'],d:'Sandboxes run in --clone mode against a local checkout, so no read-write host directory is shared over virtiofs. This closes host-side virtio-fs path-traversal classes.'},
+{id:'CO',c:1,r:2,k:'data',i:'folder',t:'Local checkout',s:"Developer's repository",p:['W1'],d:'The source the clone is taken from. It stays on the host and is never mounted read-write into the VM.'},
+{id:'AFSB',c:3,r:2,k:'trust',i:'key',t:'AFS Broker',s:'Scoped AFS access',p:['C2'],d:'Live AFS reads and writes, reached only through the Host Broker and the proxy allowlist.'},
+{id:'IMG',c:1,r:3,k:'data',i:'layers',t:'Read-only base image',s:'Synced dist toolchains',p:['W3','C1'],d:'Required /afs/.../dist toolchains are synced into a local read-only OCI image before sbx --clone launches.'},
+{id:'NET',c:3,r:3,k:'cloud',i:'globe',t:'Approved APIs',s:'Internal and external',p:[],d:'Endpoints on the proxy allowlist. Everything else is denied by default.'},
+{id:'WAG',c:0,r:4,k:'agent',i:'alert',t:'Windows-native agent',s:'MSVC · .NET · COM',dash:1,p:['W2'],d:'OpenShell compute_driver = "mxc" with MXC ProcessContainer isolation, built from the windows branch. Not production-qualified and has no loopback metadata emulator, so pilot rings only.'},
+{id:'FW',c:1,r:4,k:'fence',i:'wall',t:'Host firewall',s:'+ corporate web proxy',p:['W2'],d:'Mandatory for every mxc pilot until qualification completes.'}],
+edges:[['WCM','PROXY','secrets stay on host','d'],['LSA','HB','SSPI auth','d'],['AG','PROXY','all egress'],['PROXY','HB','allowlisted'],['HB','TD','read-only'],['HB','AFSB','AFS requests'],['PROXY','NET','approved calls','s',{p:'proxynet'}],['CO','CL','clone only','d'],['IMG','CL','read-only toolchain','d'],['WAG','FW','pilot egress'],['FW','NET','filtered']]},
+
+{id:'linux',tab:'Linux / Treadmill',icon:'server',title:'On-Prem Linux and Treadmill cells',
+sum:'Choose per cell: libkrun microVMs where /dev/kvm exists, or fail-closed kernel primitives on modern kernels. Either way the supervisor holds the proid.',
+guard:'Verify Linux 6.2+ with Landlock ABI 3+ before any non-KVM rollout.',
+pats:['L1','L2','L3','C1','C2','C5'],cols:[40,424,714,1004],W:1264,rows:3,fx:310,
+zones:[{c:[0,1],r:[0,2],k:'cell',t:'Treadmill cell',pad:30},{c:[0,0],r:[0,0],k:'agent',t:'L1 · KVM node'},{c:[0,0],r:[2,2],k:'agent',t:'L2 · non-KVM, kernel 6.2+'},{c:[2,3],r:[0,2],k:'ent',t:'Enterprise and egress'}],
+nodes:[
+{id:'VM',c:0,r:0,k:'agent',i:'cpu',t:'libkrun microVM',s:'Own kernel · NVMe scratch',p:['L1'],d:'Each untrusted agent runs in its own guest kernel with ephemeral local NVMe scratch. It never shares the Treadmill host kernel, which removes host-kernel exploit chains and container-escape lateral movement.'},
+{id:'RO',c:0,r:1,k:'data',i:'layers',t:'Read-only overlay',s:'SquashFS / OCI · dist',p:['L3','C1'],d:'Pre-packaged AFS software distributions, mounted strictly read-only after the PAG is cleared.'},
+{id:'CT',c:0,r:2,k:'agent',i:'box',t:'Agent container',s:'Landlock · seccomp',p:['L2'],d:'Runs on the host kernel. OpenShell fails closed unless Landlock ABI 3+ (Linux 6.2+), seccomp-BPF user notification with process_vm_readv, and loopback SO_BINDTODEVICE are all present. RHEL 9.4 (5.14) kernels fail admission.'},
+{id:'NS',f:1,r0:0,r1:2,k:'fence',i:'wall',t:'Netns + host firewall',p:['L3','C5'],d:"Treadmill's per-container network namespace and the host firewall deny all direct egress except the authenticated channel to the supervisor. Before launch: drop privileges, enter clean mount and PID namespaces, clear any inherited AFS PAG."},
+{id:'SUP',c:1,r:1,k:'trust',i:'shield',t:'OpenShell Supervisor',s:'Treadmill app · own proid',p:['L1','L2','L3'],d:'Scheduled by Treadmill as a standard app under a dedicated proid. Spawns L1 microVMs or admits L2 containers. Treadmill ticket delivery stays confined to its proid context.'},
+{id:'TREST',c:2,r:0,k:'ent',i:'server',t:'Treadmill REST',s:'Internal endpoints',p:['L3'],d:'Approved internal traffic is forwarded here by the supervisor.'},
+{id:'AFSB',c:2,r:1,k:'trust',i:'key',t:'AFS Broker',s:'Dynamic reads / writes',p:['C2'],d:'All live AFS reads and writes from agents are routed through the out-of-sandbox broker.'},
+{id:'AFS',c:3,r:1,k:'ent',i:'db',t:'AFS cells',s:'Live enterprise data',p:['C2'],d:'Host /afs mounts are unreachable from the agent once the PAG is cleared.'},
+{id:'CFP',c:2,r:2,k:'fence',i:'globe',t:'Corporate proxy',s:'Operator-owned egress',p:['L3'],d:'External traffic leaves only through the operator-owned corporate forward proxy.'},
+{id:'EXT',c:3,r:2,k:'cloud',i:'cloud',t:'External services',s:'Allowlisted only',p:[],d:'Reached only through the supervisor and the corporate proxy.'}],
+edges:[['VM','NS','egress'],['CT','NS','egress'],['NS','SUP','only channel'],['RO','VM','read-only','d'],['RO','CT','read-only','d'],['SUP','TREST','internal REST'],['SUP','AFSB','AFS ops'],['AFSB','AFS','scoped proid'],['SUP','CFP','external'],['CFP','EXT','allowlisted']]},
+
+{id:'k8s',tab:'Kubernetes / OpenShift',icon:'box',title:'On-Prem Kubernetes and OpenShift',
+sum:'agent-sandbox resources under the OpenShell Gateway Helm chart. Kata or gVisor isolates the pod; NetworkPolicy keeps it on the supervisor path.',
+guard:'Mandatory CNI NetworkPolicy enforcement; OpenShift 4.19 or later.',
+pats:['K1','K2','K3','C1','C2','C4'],cols:[40,330,620,910],W:1170,rows:4,
+zones:[{c:[0,1],r:[0,1],k:'fence',t:'Sandbox namespace · CNI NetworkPolicy enforced',pad:30},{c:[0,0],r:[0,1],k:'agent',t:'Workload pod · Kata or gVisor'},{c:[3,3],r:[0,0],k:'secret',t:'K3 · openshell-credentials ns'},{c:[3,3],r:[2,3],k:'ent',t:'Enterprise'}],
+nodes:[
+{id:'AG',c:0,r:0,k:'agent',i:'bot',t:'Agent container',s:'Non-root · no SA token',p:['K1','K2'],d:'runAsNonRoot, allowPrivilegeEscalation false, all capabilities dropped. Default ServiceAccount tokens are never auto-mounted.'},
+{id:'SC',c:0,r:1,k:'trust',i:'shield',t:'Sidecar',s:'Proxy + gateway auth',p:['K2'],d:'With topology: sidecar, used where admission forbids capabilities on the agent container, the sidecar owns proxy enforcement and gateway authentication.'},
+{id:'SP',c:1,r:0,k:'trust',i:'shield',t:'Supervisor pod',s:'Two-pod model',p:['K1'],d:'Created by the OpenShell Kubernetes driver beside the agent-sandbox Sandbox. Linked by server-authenticated TLS and short-lived sandbox JWTs (gateway_jwt.ttl_secs).'},
+{id:'REG',c:0,r:3,k:'data',i:'layers',t:'Internal OCI registry',s:'or read-only CSI',p:['K3','C1'],d:'Immutable /afs/.../dist binaries from private registries (image_pull_secrets propagated by OpenShell) or read-only CSI volumes backed by SquashFS snapshots.'},
+{id:'GW',c:2,r:0,k:'trust',i:'gateway',t:'OpenShell Gateway',s:'Gateway API + BackendTLS',p:['K1','K2'],d:'Deployed by Helm without the privileged SCC. On OpenShift 4.22+, exposed through the Gateway API with BackendTLSPolicy for end-to-end TLS re-encryption; gateway TLS is never disabled.'},
+{id:'SEC',c:3,r:0,k:'secret',i:'lock',t:'Secrets',s:'Keytabs · proxy auth · tokens',p:['K3'],d:'The kubernetesSecrets credential driver keeps Kerberos keytabs, proxy Basic-auth secrets and API tokens here. Only the Gateway holds a namespace-scoped Role to read them.'},
+{id:'AFSS',c:2,r:2,k:'trust',i:'key',t:'AFS Broker Service',s:'Cluster-hosted',p:['K3','C2'],d:'Authenticated AFS file access, reachable only through supervisor-evaluated L7 or MCP policy.'},
+{id:'AFS',c:3,r:2,k:'ent',i:'db',t:'AFS cells',s:'Live enterprise data',p:['C2'],d:'Never reached directly from a workload pod.'},
+{id:'TAG',c:2,r:3,k:'trust',i:'gateway',t:'Treadmill API Gateway',s:'mTLS / OIDC',p:['K3','C4'],d:'Fronts Treadmill cell APIs and ZooKeeper-backed discovery. The supervisor exchanges the sandbox identity into a scoped Kerberos/SPNEGO call, so agents can query or submit batch jobs without tickets or ZooKeeper ports.'},
+{id:'TM',c:3,r:3,k:'ent',i:'server',t:'Treadmill cells',s:'ZooKeeper-backed',p:['C4'],d:'On-prem cells, reached only through the API gateway.'}],
+edges:[['AG','SP','TLS + JWT'],['AG','SC','sidecar mode','d'],['SP','GW','sandbox auth'],['SC','GW','gateway auth'],['GW','SEC','scoped Role','d'],['REG','SC','image_pull_secrets','d'],['SP','AFSS','L7 / MCP policy','s',{v:1,ls:1}],['SP','TAG','SPNEGO via broker','s',{v:1,ls:1}],['AFSS','AFS','scoped proid'],['TAG','TM','scoped Kerberos']]},
+
+{id:'aws',tab:'AWS',icon:'cloud',title:'AWS: EKS, EC2 and Nitro Sandboxes',
+sum:'Each opted-in pod runs in its own Nitro lightweight VM. The supervisor re-signs AWS calls; brokers bridge IAM identity to Kerberos for AFS and Treadmill.',
+guard:'Kubernetes 1.36+; route GPU work off Nitro; block IMDS.',
+pats:['A1','A2','A3','A4','C1','C5'],cols:[40,424,714,1004],W:1264,rows:4,fx:310,
+zones:[{c:[0,2],r:[0,0],k:'cloud',t:'AWS managed services'},{c:[0,1],r:[1,3],k:'cell',t:'EKS · Kubernetes 1.36+',pad:30},{c:[0,0],r:[1,1],k:'agent',t:'A1 · Nitro Sandbox'},{c:[2,2],r:[2,2],k:'trust',t:'Trusted transit subnet'},{c:[3,3],r:[1,3],k:'ent',t:'On-prem'}],
+nodes:[
+{id:'ECR',c:0,r:0,k:'data',i:'layers',t:'ECR / EBS snapshots',s:'Read-only toolchains',p:['A4','C1'],d:'An on-prem publisher pipeline syncs curated /afs/.../dist toolchains into ECR as OCI layers, or into versioned S3 or EBS snapshot volumes mounted read-only.'},
+{id:'KMS',c:1,r:0,k:'cloud',i:'key',t:'AWS KMS',s:'Attestation vs Cedar',p:['A2'],d:'Verifies the confidential-sandbox attestation against a CI-generated Cedar policy before it releases decryption keys.'},
+{id:'API',c:2,r:0,k:'cloud',i:'cloud',t:'AWS APIs',s:'Allowed calls only',p:['A3'],d:'Reached only by calls the supervisor re-signs.'},
+{id:'AG',c:0,r:1,k:'agent',i:'bot',t:'Agent pod',s:'Placeholder AWS creds',p:['A1','A3'],d:'isolated-sandbox: the default tier for untrusted agents. confidential-sandbox: the parent node cannot read memory and kubectl exec is denied. Each pod reserves its memory plus 256 MiB overhead.'},
+{id:'NP',f:1,r0:1,r1:3,k:'fence',i:'wall',t:'NetworkPolicy · IMDS block',p:['A3','C5'],d:'CNI NetworkPolicy blocks direct egress to 169.254.169.254, alongside IMDSv2 hop-limit=1.'},
+{id:'SUP',c:1,r:1,k:'trust',i:'shield',t:'OpenShell Supervisor',s:'SigV4 · Pod Identity',p:['A3'],d:'Runs in a standard EKS pod paired with the Nitro workload pod. Its AWS SigV4 provider re-signs allowed outbound AWS calls using IRSA or EKS Pod Identity.'},
+{id:'PL',c:2,r:1,k:'cloud',i:'gateway',t:'PrivateLink',s:'or DX + Transit GW',p:['A4'],d:'The only path to the on-prem broker. Raw AFS Rx/UDP is never stretched over Direct Connect into pods.'},
+{id:'AFSB',c:3,r:1,k:'trust',i:'key',t:'AFS-to-AWS Broker',s:'IAM principal to proid',p:['A4','C2'],d:'Authenticates the supervisor by SigV4/IAM, maps that principal to an allowlisted Kerberos proid, and runs scoped AFS operations on-prem.'},
+{id:'TGI',c:2,r:2,k:'trust',i:'gateway',t:'Treadmill Broker',s:'Gateway Interceptor',p:['A4','C4'],d:'Connects EKS sandboxes to AWS-resident or on-prem Treadmill cells. Agent subnets are never peered with ZooKeeper or LDAP.'},
+{id:'GPU',c:0,r:3,k:'agent',i:'cpu',t:'GPU node group',s:'gVisor, off Nitro',p:['A1'],d:'Nitro Sandboxes have no GPU passthrough or live memory snapshots yet. GPU-dependent agents run in a segregated EKS GPU node group under gVisor; warm pools offset Nitro cold starts.'},
+{id:'AWSTM',c:2,r:3,k:'ent',i:'server',t:'AWS Treadmill cells',s:'FreeIPA · LDAP · ZK',p:['A4'],d:'Treadmill cells inside the VPC, backed by FreeIPA/Kerberos, LDAP and ZooKeeper.'},
+{id:'ONP',c:3,r:3,k:'ent',i:'db',t:'On-prem AFS, Treadmill',s:'Kerberos proid scope',p:['A4'],d:'Reached only through the brokers.'}],
+edges:[['ECR','AG','read-only','d'],['AG','KMS','attest, keys','d',{v:1,both:1,ls:1}],['AG','NP','all egress'],['NP','SUP','only path'],['SUP','API','re-signed SigV4'],['SUP','PL','SigV4 / IAM'],['PL','AFSB','PrivateLink'],['AFSB','ONP','scoped proid'],['SUP','TGI','Treadmill calls'],['TGI','AWSTM','discovery, jobs'],['TGI','ONP','on-prem cells']]},
+
+{id:'overview',tab:'All platforms',icon:'layers',title:'One policy, four compute drivers',
+sum:'Standardise the AFS Broker, the Treadmill identity gateway and the OpenShell policy bundle, and the platform becomes a pluggable driver choice. Click a platform to open its sheet.',
+guard:'Move a workload between platforms without redesigning identity or data boundaries.',
+pats:['C2','C4','C6'],cols:[40,330,620,910],W:1170,rows:4,
+zones:[],
+nodes:[
+{id:'POL',x:40,r:0,w:1090,k:'trust',i:'doc',t:'One OpenShell policy bundle',s:'Proven in CI by openshell-prover · OCSF JSONL telemetry',p:['C6'],d:'The same declarative policy schema governs every platform.'},
+{id:'W',c:0,r:1,k:'cloud',i:'monitor',t:'On-Prem Windows',s:'Docker VMM microVM',go:'windows',p:[],d:'Docker sbx on Docker VMM; native mxc in pilot rings only.'},
+{id:'L',c:1,r:1,k:'cloud',i:'server',t:'Linux / Treadmill',s:'libkrun or Landlock',go:'linux',p:[],d:'Dedicated KVM cells or fail-closed kernel primitives.'},
+{id:'K',c:2,r:1,k:'cloud',i:'box',t:'Kubernetes / OpenShift',s:'Kata or gVisor',go:'k8s',p:[],d:'agent-sandbox under the OpenShell Gateway Helm chart.'},
+{id:'A',c:3,r:1,k:'cloud',i:'cloud',t:'AWS',s:'Nitro Sandboxes',go:'aws',p:[],d:'Nitro lightweight VMs per pod, with SigV4 re-signing.'},
+{id:'SEAM',x:40,r:2,w:1090,k:'trust',i:'gateway',t:'Shared seams',s:'AFS Broker + Treadmill identity-bridging gateway',p:['C2','C4'],d:'Every driver reaches AFS and Treadmill only through these brokers.'},
+{id:'AFS',x:40,r:3,w:525,k:'ent',i:'db',t:'AFS cells',s:'Scoped proid access only',p:['C2'],d:'Live enterprise filesystem.'},
+{id:'TM',x:605,r:3,w:525,k:'ent',i:'server',t:'Treadmill cells',s:'Scoped Kerberos calls only',p:['C4'],d:'ZooKeeper-backed scheduling cells.'}],
+edges:[['POL','W','policy'],['POL','L','policy'],['POL','K','policy'],['POL','A','policy'],['W','SEAM',''],['L','SEAM',''],['K','SEAM',''],['A','SEAM','brokered calls'],['SEAM','AFS','scoped proid'],['SEAM','TM','scoped Kerberos']]}];
+
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const rowY=r=>66+r*140, NW=220, NH=64;
+let cur=null, sel=null, tag=null;
+let traffic=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function place(sec){
+  for(const n of sec.nodes){
+    if(n.f){n.x=sec.fx;n.y=rowY(n.r0)-6;n.w=44;n.h=rowY(n.r1)+NH+6-n.y;n.tall=1}
+    else{n.x=n.x??sec.cols[n.c];n.y=rowY(n.r);n.w=n.w??NW;n.h=NH}
+  }
+}
+function route(a,b,o){
+  const acx=a.x+a.w/2,acy=a.y+a.h/2,bcx=b.x+b.w/2,bcy=b.y+b.h/2,dx=bcx-acx,dy=bcy-acy;
+  const xo=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>28, yo=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>28;
+  const horiz=o.v?false:(a.tall||b.tall||yo?true:xo?false:Math.abs(dx)>=Math.abs(dy));
+  if(horiz){
+    const x1=dx>0?a.x+a.w:a.x,x2=dx>0?b.x:b.x+b.w,gap=Math.abs(x2-x1);
+    const lo=Math.max(a.y,b.y)+14,hi=Math.min(a.y+a.h,b.y+b.h)-14;
+    if(lo<=hi){const y=clamp(a.h<=b.h?acy:bcy,lo,hi);return[[x1,y],[x2,y]]}
+    const y1=clamp(bcy,a.y+14,a.y+a.h-14),y2=clamp(acy,b.y+14,b.y+b.h-14),xm=dx>0?x2-Math.min(35,gap/2):x2+Math.min(35,gap/2);
+    return[[x1,y1],[xm,y1],[xm,y2],[x2,y2]];
+  }
+  const y1=dy>0?a.y+a.h:a.y,y2=dy>0?b.y:b.y+b.h;
+  const lo=Math.max(a.x,b.x)+14,hi=Math.min(a.x+a.w,b.x+b.w)-14;
+  if(lo<=hi){const x=clamp(a.w<=b.w?acx:bcx,lo,hi);return[[x,y1],[x,y2]]}
+  const x1=clamp(bcx,a.x+14,a.x+a.w-14),x2=clamp(acx,b.x+14,b.x+b.w-14),ym=dy>0?y2-48:y2+24;
+  return[[x1,y1],[x1,ym],[x2,ym],[x2,y2]];
+}
+function labelAt(pts,ls){
+  let k=ls;
+  if(k==null){let best=-1;for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(L>best){best=L;k=i}}}
+  const sl=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]),vert=pts[k][0]===pts[k+1][0];return[(pts[k][0]+pts[k+1][0])/2,(pts[k][1]+pts[k+1][1])/2,vert?999:sl];
+}
+const col=k=>`var(--k-${k})`;
+
+function draw(sec){
+  place(sec);
+  const H=rowY(sec.rows-1)+NH+42, by={};
+  sec.nodes.forEach(n=>by[n.id]=n);
+  let z='',e='',l='',nd='';
+  for(const q of sec.zones){
+    const pad=q.pad??14,x=sec.cols[q.c[0]]-pad,y=rowY(q.r[0])-pad-20,w=sec.cols[q.c[1]]+NW+pad-x,h=rowY(q.r[1])+NH+pad-y;
+    z+=`<g class="zn"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="color-mix(in srgb, ${col(q.k)} 7%, transparent)" stroke="color-mix(in srgb, ${col(q.k)} 55%, transparent)" stroke-width="1.5" ${q.dash?'stroke-dasharray="7 5"':''}/><text x="${x+14}" y="${q.pad?y+h-12:y+18}" font-size="12.5" font-weight="600" fill="${col(q.k)}">${q.t}</text></g>`;
+  }
+  const extra={proxynet:()=>{const p=by.PROXY,n=by.NET;return[[p.x+p.w,p.y+p.h-14],[p.x+p.w+35,p.y+p.h-14],[p.x+p.w+35,n.y+n.h/2],[n.x,n.y+n.h/2]]}};
+  sec.edges.forEach(([f,t,lab,st='s',o={}],i)=>{
+    const a=by[f],b=by[t],pts=o.p?extra[o.p]():route(a,b,o);
+    const d='M'+pts.map(p=>p.map(v=>Math.round(v)).join(' ')).join(' L');
+    const c=st==='d'?'var(--k-data)':'var(--edge)';
+    e+=`<g class="eg" data-f="${f}" data-t="${t}"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" ${st==='d'?'stroke-dasharray="6 5"':''} marker-end="url(#ar-${st})" ${o.both?`marker-start="url(#as-${st})"`:''}/>`+
+      (st==='s'?`<circle class="pkt" r="3.6" fill="var(--accent)"><animateMotion dur="${2.4+(i%3)*.5}s" repeatCount="indefinite" path="${d}"/></circle>`:'')+`</g>`;
+    if(lab){const[lx,ly,sl]=labelAt(pts,o.ls);l+=`<g class="el" data-f="${f}" data-t="${t}" data-sl="${sl}"><rect rx="9" fill="var(--card)" stroke="var(--line)"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12.5" fill="var(--muted)">${lab}</text></g>`}
+  });
+  for(const n of sec.nodes){
+    const c=col(n.k);
+    if(n.f){
+      nd+=`<g class="nd" tabindex="0" role="button" data-id="${n.id}" aria-label="${n.t}"><rect class="bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="url(#brick)" stroke="${c}" stroke-width="1.8"/>`+
+        `<rect x="${n.x+5}" y="${n.y+8}" width="34" height="34" rx="9" fill="${c}"/><use href="#i-${n.i}" x="${n.x+12}" y="${n.y+15}" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`+
+        `<text transform="translate(${n.x+27} ${n.y+n.h/2+30}) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="600" fill="${c}">${n.t}</text></g>`;
+      continue;
+    }
+    nd+=`<g class="nd" tabindex="0" role="button" data-id="${n.id}" aria-label="${n.t}: ${n.s}"><rect class="bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="color-mix(in srgb, ${c} 11%, var(--bg))" stroke="${c}" stroke-width="1.8" ${n.dash?'stroke-dasharray="6 4"':''}/>`+
+      `<rect x="${n.x+11}" y="${n.y+14}" width="36" height="36" rx="10" fill="${c}"/><use href="#i-${n.i}" x="${n.x+19}" y="${n.y+22}" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`+
+      `<text class="tt" x="${n.x+58}" y="${n.y+28}" font-family="Outfit, Inter, sans-serif" font-size="15.5" font-weight="600" fill="var(--ink)">${n.t}</text>`+
+      `<text class="ts" x="${n.x+58}" y="${n.y+47}" font-size="12.5" fill="var(--muted)">${n.s}</text>`+
+      (n.go?`<text x="${n.x+n.w-12}" y="${n.y+20}" text-anchor="end" font-size="12" font-weight="600" fill="${c}">open →</text>`:'')+`</g>`;
+  }
+  const defs=`<defs><pattern id="brick" width="22" height="16" patternUnits="userSpaceOnUse"><rect width="22" height="16" fill="color-mix(in srgb, var(--k-fence) 16%, var(--bg))"/><path d="M0 8h22M0 16h22M11 0v8M0 8v8M22 8v8" stroke="color-mix(in srgb, var(--k-fence) 45%, transparent)" stroke-width="1"/></pattern>`+
+    ['s','d'].map(s=>{const c=s==='d'?'var(--k-data)':'var(--edge)';return`<marker id="ar-${s}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker><marker id="as-${s}" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="${c}"/></marker>`}).join('')+`</defs>`;
+  $('#fig').innerHTML=`<svg id="map" viewBox="0 0 ${sec.W} ${H}" role="img" aria-label="${sec.title} architecture diagram" font-family="Inter, system-ui, sans-serif" class="${traffic?'traffic':''}">${defs}${z}${e}${nd}${l}</svg><figcaption style="padding:4px 8px 6px;color:var(--muted);font-size:13.5px">${sec.guard}</figcaption>`;
+  const svg=$('#map');
+  svg.querySelectorAll('.el').forEach(g=>{const t=g.querySelector('text'),bb=t.getBBox();const r=g.querySelector('rect');r.setAttribute('x',bb.x-7);r.setAttribute('y',bb.y-3);r.setAttribute('width',bb.width+14);r.setAttribute('height',bb.height+6);if(bb.width+16>+g.dataset.sl)g.style.display='none'});
+  svg.querySelectorAll('.nd').forEach(g=>{const n=by[g.dataset.id];if(n.f)return;const room=n.w-58-(n.go?58:12);g.querySelectorAll('.tt,.ts').forEach(t=>{if(t.getComputedTextLength()>room){t.setAttribute('textLength',room);t.setAttribute('lengthAdjust','spacingAndGlyphs')}})});
+  return by;
+}
+
+let BY={};
+function linked(ids){
+  const on=new Set(ids);
+  if(ids.length===1)$('#map').querySelectorAll('.eg').forEach(g=>{if(g.dataset.f===ids[0])on.add(g.dataset.t);if(g.dataset.t===ids[0])on.add(g.dataset.f)});
+  return on;
+}
+function spot(ids){
+  const svg=$('#map');if(!svg)return;
+  if(!ids||!ids.length){svg.classList.remove('focus');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));return}
+  const on=linked(ids),core=new Set(ids);
+  svg.classList.add('focus');
+  svg.querySelectorAll('.nd').forEach(g=>g.classList.toggle('on',on.has(g.dataset.id)));
+  svg.querySelectorAll('.eg,.el').forEach(g=>{const f=g.dataset.f,t=g.dataset.t;g.classList.toggle('on',ids.length===1?(f===ids[0]||t===ids[0]):(core.has(f)&&core.has(t)))});
+}
+function chips(tags){return tags.map(t=>`<button class="chip${t===tag?' on':''}" data-tag="${t}"><b>${t}</b>${PAT[t][0]}</button>`).join('')}
+function panel(){
+  const sec=cur,p=$('#panel');
+  if(sel){
+    const n=BY[sel];
+    const conns=[...$('#map').querySelectorAll('.eg')].filter(g=>g.dataset.f===sel||g.dataset.t===sel).map(g=>{const o=g.dataset.f===sel?g.dataset.t:g.dataset.f;return`<li><button class="lnk" data-node="${o}">${BY[o].t}</button></li>`});
+    p.innerHTML=`<span class="kind"><span class="sw" style="background:${col(n.k)}"></span>${KINDS[n.k]}</span><h3>${n.t}</h3>${n.s?`<p class="sub">${n.s}</p>`:''}<p>${n.d}</p>`+
+      (n.p.length?`<div>${chips(n.p)}</div>`:'')+(conns.length?`<p class="sub" style="margin:10px 0 4px">Connected to</p><ul>${conns.join('')}</ul>`:'')+
+      (n.go?`<p class="go"><button class="lnk" data-go="${n.go}">Open the ${n.t} sheet</button></p>`:'');
+    return;
+  }
+  if(tag){
+    const list=cur.nodes.filter(n=>n.p.includes(tag)).map(n=>`<li><button class="lnk" data-node="${n.id}">${n.t}</button></li>`).join('');
+    p.innerHTML=`<span class="kind" style="color:var(--accent)">Pattern ${tag}</span><h3>${PAT[tag][0]}</h3><p>${PAT[tag][1]}</p>${list?`<p class="sub" style="margin:10px 0 4px">On this sheet</p><ul>${list}</ul>`:''}`;
+    return;
+  }
+  p.innerHTML=`<span class="kind">${sec.tab}</span><h3>Select a component</h3><p>${sec.sum}</p><p><strong>Guardrail:</strong> ${sec.guard}</p><div>${chips(sec.pats)}</div>`;
+}
+function setTag(t){tag=t===tag?null:t;sel=null;spot(tag?cur.nodes.filter(n=>n.p.includes(tag)).map(n=>n.id):null);syncPats();panel()}
+function setSel(id){sel=id;tag=null;$('#map').querySelectorAll('.nd').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));spot(id?[id]:null);syncPats();panel()}
+function syncPats(){document.querySelectorAll('.pat').forEach(b=>b.classList.toggle('on',b.dataset.tag===tag))}
+
+function show(id){
+  cur=SECTIONS.find(s=>s.id===id)||SECTIONS[0];sel=null;tag=null;
+  document.querySelectorAll('#tabs a').forEach(a=>a.dataset.id===cur.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#stitle').textContent=cur.title;$('#ssum').textContent=cur.sum;
+  BY=draw(cur);
+  $('#pats').innerHTML=cur.pats.map(t=>`<button class="pat" data-tag="${t}"><b>${t}</b><span><strong>${PAT[t][0]}</strong><small>${PAT[t][1]}</small></span></button>`).join('');
+  panel();
+}
+
+$('#tabs').innerHTML=SECTIONS.map(s=>`<a href="#${s.id}" data-id="${s.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${s.icon}"/></svg>${s.tab}</a>`).join('');
+$('#legend').innerHTML=Object.entries(KINDS).map(([k,v])=>`<span><i style="background:${col(k)}"></i>${v}</span>`).join('')+
+  `<span><svg viewBox="0 0 34 10"><path d="M1 5H33" stroke="var(--edge)" stroke-width="2"/><circle cx="17" cy="5" r="3.5" fill="var(--accent)"/></svg>Request path</span><span><svg viewBox="0 0 34 10"><path d="M1 5H33" stroke="var(--k-data)" stroke-width="2" stroke-dasharray="6 5"/></svg>Data or credential supply</span>`;
+
+const fig=$('#fig');
+fig.addEventListener('mouseover',ev=>{if(sel||tag)return;const g=ev.target.closest('.nd');spot(g?[g.dataset.id]:null)});
+fig.addEventListener('mouseleave',()=>{if(!sel&&!tag)spot(null)});
+fig.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(!g){if(sel)setSel(null);return}const n=BY[g.dataset.id];if(n.go&&sel===n.id){location.hash=n.go;return}setSel(sel===n.id?null:n.id)});
+fig.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();setSel(g.dataset.id)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-tag],[data-node],[data-go]');if(!t)return;if(t.dataset.tag)setTag(t.dataset.tag);else if(t.dataset.node)setSel(t.dataset.node);else location.hash=t.dataset.go});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){sel=null;tag=null;spot(null);syncPats();panel();$('#map')?.querySelectorAll('.sel').forEach(g=>g.classList.remove('sel'))}});
+$('#resetBtn').addEventListener('click',()=>{setSel(null)});
+const tb=$('#trafficBtn');
+const syncT=()=>{tb.setAttribute('aria-pressed',traffic);tb.textContent=traffic?'Traffic on':'Traffic off';$('#map')?.classList.toggle('traffic',traffic)};
+tb.addEventListener('click',()=>{traffic=!traffic;syncT()});
+const route2=()=>show((location.hash||'#substrate').slice(1));
+addEventListener('hashchange',route2);
+route2();syncT();
+}
+</script>
+</body>
+</html>
