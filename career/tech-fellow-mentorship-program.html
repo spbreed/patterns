@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Fellow Mentorship Program</title>
+<meta name="claude:search" content="An animated, click-through overview of a Tech Fellow mentorship program: governance and a data-driven approach, a 2-year and 4-year plan for candidate, manager, mentor and sponsor, the cross reviewer and moderator who join at nomination, and six career pillars drawn as temple columns that rise one per click. It ends with a fair, data-driven nomination and clear feedback. It works like an animated career roadmap or promotion framework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident career narrative, calm and precise.
+   IDEA: a classical temple; governance and roles lay the base, then each click raises one pillar of impact until the Tech Fellow roof can rest on all six.
+   PICTURE: the temple, large; the active pillar rises and glows, the roof lands on the last click.
+   COLOUR and TYPE: white ground, ink, sky band; one hue per pillar, orange accent. Outfit + Inter.
+   LAYOUT: band, story stage (temple left, narrative right, stacked under 820px), step bar and controls. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f9);--muted:light-dark(#53647a,#9fb2c8);
+--line:light-dark(#dbe4ee,#21344d);--card:light-dark(#f4f8fb,#0f1f34);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#0b1a2e,#eaf6ff);
+--stone:light-dark(#dfe7ef,#1c2f47);--accent:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bandink);padding:26px 0 22px}
+.top h1{font-size:clamp(28px,4vw,42px);font-weight:700}
+.top p{margin:8px 0 0;max-width:68ch}
+</style>
+<header class="top"><div class="wrap">
+<h1>Tech Fellow Mentorship Program</h1>
+<p>Governance, six roles and six pillars.</p>
+</div></header>
+
+<style>
+.story{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:24px 12px}
+@media(max-width:820px){.story{grid-template-columns:minmax(0,1fr)}}
+.temple{cursor:pointer}
+.temple svg{display:block;width:100%;height:auto;max-height:66vh}
+.shaft{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.cap{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.col{cursor:pointer;transition:opacity .5s}.col .hit{fill:transparent}
+.col.dim{opacity:.42}
+.col:hover{opacity:1}
+.col.act .lbl{font-weight:700;fill:var(--ink)}
+.col:focus,.col:focus-visible{outline:none}.col:focus-visible .lbl{text-decoration:underline}
+.roof{transition:transform .8s cubic-bezier(.3,1.5,.5,1) .55s,opacity .4s ease .55s;transform:translateY(-150px);opacity:0}
+.fin .roof{transform:none;opacity:1}
+.glow{transition:opacity 1.2s ease .8s;opacity:0}.fin .glow{opacity:1}
+</style>
+<main class="wrap">
+<section class="story">
+<div class="temple" id="temple" aria-label="Temple of six career pillars">
+<svg viewBox="0 0 600 500" role="img" aria-label="Six pillars rise one by one until the Tech Fellow roof rests on them">
+<defs><radialGradient id="g" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="#ffb26b" stop-opacity=".55"/><stop offset="1" stop-color="#ffb26b" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="glow" cx="300" cy="230" rx="290" ry="200" fill="url(#g)"/>
+<g id="cols"></g>
+<rect x="20" y="400" width="560" height="18" rx="3" fill="var(--stone)"/>
+<rect x="40" y="418" width="520" height="16" rx="3" fill="color-mix(in srgb,var(--stone) 80%,var(--ink) 8%)"/>
+<rect x="60" y="434" width="480" height="16" rx="3" fill="color-mix(in srgb,var(--stone) 70%,var(--ink) 14%)"/>
+<g class="roof">
+<polygon points="36,66 300,6 564,66" fill="var(--ink)"/>
+<polygon points="70,60 300,14 530,60" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<text x="300" y="50" text-anchor="middle" font-family="Outfit,Inter,sans-serif" font-size="22" font-weight="700" fill="var(--bg)">Tech Fellow</text>
+<rect x="52" y="66" width="496" height="22" rx="2" fill="var(--accent)"/>
+<text x="300" y="82" text-anchor="middle" font-size="13" font-weight="600" fill="#10223a">Six pillars · one portfolio</text>
+</g>
+</svg>
+</div>
+
+<style>
+.panel{min-height:440px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--pc,var(--accent))}
+.eyebrow i{width:10px;height:10px;border-radius:3px;background:var(--pc,var(--accent))}
+.panel h2{font-size:clamp(32px,3.8vw,48px);margin:8px 0 8px}
+.panel .lead{font-size:17px;margin:0 0 16px;max-width:58ch;color:var(--muted)}
+.in{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.quad{grid-template-columns:minmax(0,1fr)}}
+.quad div{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--pc)}
+.quad h3{font-size:16px;margin-bottom:6px}
+.quad p{margin:0 0 4px;font-size:14.5px;line-height:1.45}
+.quad p b{font-weight:600;color:var(--pc)}
+.roles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.roles div{padding:6px 12px;border-radius:16px;border:1px solid var(--line);font-size:14px}
+.roles div{display:inline-flex;align-items:center;gap:6px}
+.roles b{font-weight:600}.roles span{color:var(--muted)}
+.ic{width:18px;height:18px;flex:none;color:var(--accent)}
+.who{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.box{padding:12px 14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
+.box h3{font-size:16px;margin-bottom:4px}
+.end{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;margin:8px 0 0;font-size:14px}
+@media(max-width:560px){.end{grid-template-columns:minmax(0,1fr);gap:2px}}
+.rr{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+.rr .ic{margin-top:2px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio div{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent)}
+.trio h3{font-size:16px;margin-bottom:4px}.trio p{margin:0;font-size:14px;line-height:1.45}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo div{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent)}
+.duo h3{font-size:17px;margin-bottom:6px}.duo p{margin:0;font-size:14.5px;line-height:1.5}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.4}
+.rt th{text-align:left;font:600 13px Inter,sans-serif;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+.rt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rt td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:600px){.rt thead{display:none}.rt tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.rt td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;white-space:normal!important}.rt td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--muted);font-weight:600}}
+</style>
+<div class="panel" id="panel" aria-live="polite"></div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 0 10px;border-top:1px solid var(--line)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13.5px Inter,sans-serif;cursor:pointer}
+.steps button i{width:9px;height:9px;border-radius:3px;background:var(--pc,var(--muted))}
+.steps button[aria-current=step],.steps button.done{color:var(--ink)}
+.steps button[aria-current=step]{border-color:var(--pc,var(--ink));background:color-mix(in srgb,var(--pc,var(--ink)) 10%,var(--bg))}
+.nav{display:flex;gap:8px}
+.nav button{min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.nav #next{background:var(--accent);border-color:var(--accent);color:#1a0e02}
+.nav button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);font-size:13.5px;margin:0;padding-bottom:32px}
+</style>
+<div class="bar">
+<div class="steps" id="steps"></div>
+<div class="nav"><button id="back">Back</button><button id="next">Next</button></div>
+</div>
+<p class="hint">Use the arrow keys, click the temple, or click any column to jump to that pillar.</p>
+</main>
+
+<script>
+{
+/* g: goals [Years 1–2, Years 3–4]; m: metrics [Years 1–2, Years 3–4]; ch: channels; mt: mentor responsibilities */
+/* persona icons (24px line art) */
+const IC={
+Candidate:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+Manager:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+Mentor:'<path d="M3 4h12v8H8l-4 3v-3H3z"/><path d="M17 8h4v8h-1v3l-3-3h-5v-2"/>',
+Sponsor:'<path d="M3 10v4h4l8 5V5L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
+'Cross reviewer':'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7.5 10l2 2 3.5-3.5"/>',
+Moderator:'<path d="M12 3v17M7 20h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>'};
+const ico=(r,c)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="${c?`color:${c}`:''}"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[r]}</g></svg>`;
+
+/* g: goals [Years 1–2, Years 3–4]; m: metrics; ch: channels; r: [mentor, manager, sponsor] responsibilities */
+const P=[
+{n:'Commercial',s:'Commercial',c:'#ff7a1a',e:'Measurable commercial business impact.',
+ g:['Win revenue and cost you can count: more trades and orders booked through faster platforms, costs cut by AI automation.','Create new revenue streams and improve the P&L of your department.'],
+ m:['Added trade and order volume; dollars saved through automation.','New revenue streams launched; department P&L improvement.'],
+ ch:'Modernization and AI automation programs, quarterly business reviews and cross-divisional launch councils.',
+ r:['helps pick the metric and reviews the before-and-after log','ties your goals to business outcomes and frees your time','connects you with business heads and finance']},
+{n:'Technology',s:'Technology',c:'#2f80ed',e:'Build what other teams adopt.',
+ g:['Ship reusable, production-grade platforms beyond your team, bridging engineering with product, legal and operations.','Own multi-year roadmaps and flagship platforms: agentic AI, zero trust, data fabrics.'],
+ m:['Services adopted; throughput and defect gains.','Legacy retired; a standard in 5+ engineering orgs.'],
+ ch:'Architecture review board, platform working groups and the RFC forum.',
+ r:['peer reviews designs before the review board','scopes work beyond your team','champions the platform as a standard']},
+{n:'Risk reduction',s:'Risk',c:'#12a594',e:'Remove risk the organization can measure.',
+ g:['Automate controls, threat-model critical systems, close audit findings.','Retire whole classes of risk: identity, AI agents, software supply chain.'],
+ m:['Control coverage; findings closed; incident rate.','Multi-million-dollar risk avoided; controls adopted across divisions.'],
+ ch:'Risk and controls council, incident task forces and red-team clinics.',
+ r:['teaches how to size risk avoided and reviews threat models','puts control work on the roadmap','links you with security, compliance and audit leaders']},
+{n:'Cultural',s:'Culture',c:'#8e4ec6',e:'Raise the bar for everyone around you.',
+ g:['Raise rigor through tech talks, RFCs and design review standards.','Shape engineering culture and developer productivity organization-wide.'],
+ m:['Talk reach; RFCs ratified; team maturity lift.','Co-chairing guilds, hackathons or developer-experience programs.'],
+ ch:'Engineering guilds, town halls, hackathons and the developer-experience council.',
+ r:['shapes talk topics and gives delivery feedback','makes room for guild and talk time','nominates you for guild leadership']},
+{n:'Industry',s:'Industry',c:'#e5484d',e:'Be known outside the building.',
+ g:['Build credibility through conference talks, whitepapers or standards bodies.','Lead through keynotes, open-source leadership or granted patents.'],
+ m:['1–2 tier-1 talks (RSA, KubeCon, re:Invent) or patent filings.','Granted U.S. patents; advisory roles in industry consortia.'],
+ ch:'Patent committee, external speaking program, and open-source and industry working groups.',
+ r:['reviews abstracts and patent drafts, rehearses talks','approves conference and patent time','opens doors to program committees and consortia']},
+{n:'Hiring and mentorship',s:'Hiring &|mentorship',c:'#c99400',e:'Hire and grow the next generation of technical leaders.',
+ g:['Help hire strong engineers through campus and lateral panels, and mentor early-career and mid-level engineers.','Raise the hiring bar as a bar-raiser and build a pipeline of future Tech Fellow nominees.'],
+ m:['Hires made through your panels; mentees promoted; onboarding time cut.','Bar-raiser interviews; senior talent hired and sponsored.'],
+ ch:'Hiring panels, bar-raiser training, mentoring circles and the Tech Fellow prep cohort.',
+ r:['calibrates your interview judgment and coaches you to sponsor others','puts you on hiring panels','nominates you to sponsorship programs']}];
+
+const ROLES=[
+['Candidate','Baselines metrics, ships 1–2 reusable platforms, keeps the evidence log, lands a first talk or patent.','Owns a multi-division flagship, proves multi-year ROI, builds external authority, mentors senior engineers.'],
+['Manager','Protects time for organization-wide work and ties goals to the six pillars.','Scopes multi-division mandates, backs the case in talent reviews, plans succession.'],
+['Mentor','Monthly 1:1s on the pillar scorecard; reviews designs, drafts and evidence.','Pressure-tests the nomination story, recommends the candidate, coaches them to sponsor others.'],
+['Sponsor','Makes connections across divisions and opens visible, high-stakes work.','Champions the candidate in leadership forums and nominates them.']];
+const END=[['Cross reviewer','From another division. Independently reviews the evidence packet and endorses or challenges it.'],
+['Moderator','Runs calibration, chairs the nomination panel, checks evidence against the bar and owns the feedback.']];
+
+/* scene 0 = program, 1 = roles, 2–7 = pillars, 8 = nomination */
+const N=P.length+3,FULL=300,BASE=400,STUB=34;
+const $=s=>document.querySelector(s);
+let st=0;
+
+$('#cols').innerHTML=P.map((p,i)=>{const x=75+i*82;return `<g class="col" data-i="${i}" tabindex="0" role="button" aria-label="${p.n} pillar">
+<rect class="hit" x="${x-14}" y="80" width="76" height="410"/>
+<rect x="${x-6}" y="${BASE-12}" width="60" height="12" rx="2" fill="${p.c}" opacity=".85"/>
+<g class="shaft"><rect x="${x}" y="${BASE-FULL-12}" width="48" height="${FULL}" fill="${p.c}"/>
+<path d="M${x+12} ${BASE-FULL-6}V${BASE-18}M${x+24} ${BASE-FULL-6}V${BASE-18}M${x+36} ${BASE-FULL-6}V${BASE-18}" stroke="#fff" stroke-opacity=".28" stroke-width="2"/></g>
+<g class="cap"><rect x="${x-8}" y="${BASE-FULL-26}" width="64" height="14" rx="2" fill="${p.c}"/><rect x="${x-3}" y="${BASE-FULL-12}" width="54" height="4" fill="#000" opacity=".15"/></g>
+<text class="lbl" x="${x+24}" y="${p.s.includes('|')?471:478}" font-size="12.5" text-anchor="middle" fill="var(--muted)">${p.s.split('|').map((t,j)=>`<tspan x="${x+24}" dy="${j?15:0}">${t}</tspan>`).join('')}</text>
+</g>`}).join('');
+
+function grow(){
+  const act=st-2;
+  document.querySelectorAll('.col').forEach((g,i)=>{
+    const h=(st===N-1||i<=act)?FULL:st===1?70:STUB;
+    const sh=g.querySelector('.shaft'),cp=g.querySelector('.cap');
+    
+    sh.style.transform=`scaleY(${h/FULL})`;cp.style.transform=`translateY(${FULL-h}px)`;
+    g.classList.toggle('act',i===act);
+    g.classList.toggle('dim',act>=0&&act<P.length&&i!==act);
+  });
+  $('#temple').classList.toggle('fin',st===N-1);
+}
+
+function render(){
+  let html='';
+  if(st===0){
+    html=`<div class="in"><span class="eyebrow"><i></i>The program</span><h2>From team results to organization-wide impact</h2>
+<p class="lead">A Tech Fellow is judged on organization-wide strategy, measurable value and external thought leadership. The program makes that path governed and measurable.</p>
+<div class="duo"><div><h3>Governance</h3><p>A program committee owns the criteria and the scorecard. At nomination, moderators chair a calibrated panel and cross reviewers from other divisions give an independent read.</p></div>
+<div><h3>Data-driven</h3><p>Each candidate keeps an evidence log with baselines. Mentors score the six pillars every quarter, from Not started to Exemplary. A dashboard tracks readiness across the cohort.</p></div></div></div>`;
+  }else if(st===1){
+    html=`<div class="in"><span class="eyebrow"><i></i>Roles and responsibilities</span><h2>Six roles, one plan</h2>
+<div class="box"><h3>Through the program</h3><table class="rt"><thead><tr><th>Role</th><th>Years 1–2</th><th>Years 3–4</th></tr></thead><tbody>
+${ROLES.map(r=>`<tr><td data-l="Role"><span class="who">${ico(r[0])}${r[0]}</span></td><td data-l="Years 1–2">${r[1]}</td><td data-l="Years 3–4">${r[2]}</td></tr>`).join('')}</tbody></table></div>
+<div class="box"><h3>At nomination</h3>${END.map(r=>`<p class="end"><span class="who">${ico(r[0])}${r[0]}</span><span>${r[1]}</span></p>`).join('')}</div></div>`;
+  }else if(st===N-1){
+    const rl=[['Candidate','builds the evidence'],['Manager','backs the case'],['Mentor','recommends'],['Sponsor','nominates'],['Cross reviewer','reviews independently'],['Moderator','chairs the panel']];
+    html=`<div class="in"><span class="eyebrow"><i></i>Nomination</span><h2>Tech Fellow</h2>
+<p class="lead">The roof rests on all six pillars: executive endorsements across divisions and a technical portfolio in the top 0.5% of engineers.</p>
+<div class="roles">${rl.map(([a,b])=>`<div>${ico(a)}<b>${a}</b><span>${b}</span></div>`).join('')}</div>
+<div class="trio"><div><h3>Fairness</h3><p>One bar and one scorecard for every candidate, calibrated by moderators and cross reviewers from other divisions.</p></div>
+<div><h3>Data-driven</h3><p>Decisions rest on the evidence log, baselines and quarterly pillar scores, not advocacy alone.</p></div>
+<div><h3>Clear feedback</h3><p>Every candidate gets written, pillar-by-pillar feedback and a plan for the next cycle.</p></div></div></div>`;
+  }else{
+    const p=P[st-2],who=['Mentor','Manager','Sponsor'];
+    html=`<div class="in" style="--pc:${p.c}"><span class="eyebrow"><i></i>Pillar ${st-1} of ${P.length}</span><h2>${p.n}</h2><p class="lead">${p.e}</p>
+<div class="quad">
+<div><h3>Goals</h3><p><b>Years 1–2</b> ${p.g[0]}</p><p><b>Years 3–4</b> ${p.g[1]}</p></div>
+<div><h3>Metrics</h3><p><b>Years 1–2</b> ${p.m[0]}</p><p><b>Years 3–4</b> ${p.m[1]}</p></div>
+<div><h3>Channels</h3><p>${p.ch}</p></div>
+<div><h3>Responsibilities</h3>${p.r.map((t,i)=>`<p class="rr">${ico(who[i],p.c)}<span><strong>${who[i]}</strong> ${t}</span></p>`).join('')}</div>
+</div></div>`;
+  }
+  $('#panel').innerHTML=html;
+  const labels=['Program','Roles',...P.map(p=>p.s.replace('|',' ')),'Nomination'];
+  $('#steps').innerHTML=labels.map((l,i)=>{const c=i>1&&i<N-1?P[i-2].c:'';return `<button data-s="${i}" ${i===st?'aria-current="step"':''} class="${i<st?'done':''}" ${c?`style="--pc:${c}"`:''}>${c?'<i></i>':''}${l}</button>`}).join('');
+  $('#back').disabled=st===0;
+  $('#next').textContent=st===N-1?'Replay':'Next';
+}
+function go(n){st=(n+N)%N;grow();render()}
+
+$('#next').addEventListener('click',()=>go(st+1));
+$('#back').addEventListener('click',()=>{if(st>0)go(st-1)});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)go(+b.dataset.s)});
+$('#temple').addEventListener('click',e=>{const c=e.target.closest('.col');go(c?+c.dataset.i+2:st+1)});
+$('#temple').addEventListener('keydown',e=>{const c=e.target.closest('.col');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(+c.dataset.i+2)}});
+document.addEventListener('keydown',e=>{if(e.target.closest('.col'))return;if(e.key==='ArrowRight')go(st+1);if(e.key==='ArrowLeft'&&st>0)go(st-1)});
+
+document.querySelectorAll('.shaft').forEach(s=>s.style.transform='scaleY(0.02)');
+document.querySelectorAll('.cap').forEach(c=>c.style.transform=`translateY(${FULL-6}px)`);
+render();
+requestAnimationFrame(()=>requestAnimationFrame(grow));
+}
+</script>
+</body>
+</html>
